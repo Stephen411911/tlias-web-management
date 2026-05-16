@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.stephen.mapper.StudentMapper">
+    <insert id="add">
+        insert into student
+            (name,no,gender,phone,degree,clazz_id,id_card,is_college,address,graduation_date,create_time,update_time)
+        values
+            (#{name},#{no},#{gender},#{phone},#{degree},#{clazzId},#{idCard},#{isCollege},#{address},#{graduationDate},#{createTime},#{updateTime})
+    </insert>
+    <update id="update">
+        update student set name=#{name},no=#{no},phone=#{phone},gender=#{gender},degree=#{degree},clazz_id=#{clazzId},
+                           id_card=#{idCard},is_college=#{isCollege},address=#{address},graduation_date=#{graduationDate},
+                           violation_count=#{violationCount},violation_score=#{violationScore},update_time=#{updateTime}
+        where id=#{id}
+
+    </update>
+    <delete id="deleteByIds">
+        delete from student where id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <select id="page" resultType="com.stephen.pojo.Student">
+    select s.*,c.name as clazz_name from student s left join clazz c on s.clazz_id=c.id
+    <where>
+        <if test="name!= null and name!=''">
+            s.name like concat('%',#{name},'%')
+        </if>
+    <if test="degree!=null">
+        and s.degree=#{degree}
+    </if>
+    <if test="clazzId!=null">
+        and s.clazz_id=#{clazzId}
+    </if>
+    </where>
+    order by s.update_time desc
+    </select>
+    <select id="getById" resultType="com.stephen.pojo.Student">
+        select s.*,c.name as clazz_name from student s left join clazz c on s.clazz_id=c.id where s.id=#{id}
+    </select>
+    <!--
+    total,clazz在这里是key,读到的数据是value;
+    一组total:value,clazz:value是一个map,就对应读出来表的一行
+    有几个clazz就有几个map
+    -->
+    <select id="getStudentCountData" resultType="java.util.Map">
+
+        select count(*) as total,c.name as clazz from student s left join clazz c on s.clazz_id=c.id
+        group by s.clazz_id
+    </select>
+    <select id="getStudentDegreeData" resultType="java.util.Map">
+        select
+            (case degree when 1 then '初中'
+                when 2 then '高中'
+                when 3 then '大专'
+                when 4 then '本科'
+                when 5 then '硕士'
+                else '其他' end) as name,
+            count(*) as value
+            from student s group by degree
+
+    </select>
+</mapper>
